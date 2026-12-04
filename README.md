@@ -12,9 +12,9 @@
 <p align="center">A native batch image editor for macOS and Windows. Your images stay on your device.</p>
 
 <p align="center">
-  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.26/MochiPic-0.0.26-arm64-en.dmg"><img src="docs/assets/download-macos.webp" width="144" height="42" alt="Download for macOS"></a>
+  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.27/MochiPic-0.0.27-arm64-en.dmg"><img src="docs/assets/download-macos.webp" width="144" height="42" alt="Download for macOS"></a>
   &nbsp;
-  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.26/MochiPic-0.0.26-windows-x64-setup.exe"><img src="docs/assets/download-windows.webp" width="144" height="42" alt="Download for Windows"></a>
+  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.27/MochiPic-0.0.27-windows-x64-setup.exe"><img src="docs/assets/download-windows.webp" width="144" height="42" alt="Download for Windows"></a>
   <br>
   <sub>macOS 13+ · Apple Silicon &nbsp; / &nbsp; Windows 10/11 · x64</sub>
 </p>

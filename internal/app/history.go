@@ -330,7 +330,7 @@ func (m *Model) applyHistoryStep(step historyStep, forward bool) {
 	} else if queueChanged {
 		m.scheduleWarmup()
 	}
-	if queueChanged || step.action == HistoryCrop {
+	if queueChanged || step.action == HistoryCrop || step.action == HistoryCaption {
 		m.syncCollage()
 	}
 	switch {

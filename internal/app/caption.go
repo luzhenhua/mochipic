@@ -85,13 +85,30 @@ func (m *Model) EditCaption(c caption.Caption, group HistoryGroup) {
 	m.EditCaptionFrom(m.Caption(), c, group)
 }
 func (m *Model) EditCaptionFrom(before, after caption.Caption, group HistoryGroup) {
+	m.editCaptions("", before, after, group)
+}
+
+// EditCollageCaption edits the source shared with the single-photo editor without
+// changing the batch selection or the format chosen for the collage.
+func (m *Model) EditCollageCaption(path string, before, after caption.Caption, group HistoryGroup) {
+	if !slices.ContainsFunc(m.Collage.Items, func(s files.Source) bool { return s.Path == path }) {
+		return
+	}
+	m.editCaptions(path, before, after, group)
+}
+
+func (m *Model) editCaptions(onlyPath string, before, after caption.Caption, group HistoryGroup) {
 	if before == after || m.Working || m.Collage.Exporting || !after.Valid() {
 		return
 	}
 	var edits []sourceEdit[caption.Caption]
 	for i := range m.Sources {
 		s := &m.Sources[i]
-		if !m.EditSelection[s.Path] && s.Path != m.Selected {
+		selected := m.EditSelection[s.Path] || s.Path == m.Selected
+		if onlyPath != "" {
+			selected = s.Path == onlyPath
+		}
+		if !selected {
 			continue
 		}
 		effective := m.captionWithStyle(s.Caption)
@@ -117,6 +134,9 @@ func (m *Model) EditCaptionFrom(before, after caption.Caption, group HistoryGrou
 		recordSources(m, HistoryCaption, group, edits, func(s *files.Source) *caption.Caption { return &s.Caption })
 		m.ScopeRevision++
 		m.requestCaptionEffects(m.Caption())
+		if m.HasCollage() {
+			m.syncCollage()
+		}
 	}
 }
 

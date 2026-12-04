@@ -217,6 +217,7 @@ func (m *Model) Close() error {
 	m.cancel()
 	m.preview.close()
 	m.caption.work.Close()
+	m.collage.captions.work.Close()
 	m.collage.tiles.Close()
 	m.collage.marks.Close()
 	m.planner.Close()
@@ -579,7 +580,11 @@ func (m *Model) CurrentEntry() (files.Entry, bool) {
 }
 
 func (m *Model) SetPreferences(p config.Preferences) {
+	styleChanged := m.Preferences.CaptionStyle != p.CaptionStyle
 	m.Preferences = p
+	if styleChanged && m.HasCollage() {
+		m.syncCollageCaptions()
+	}
 	m.ScopeRevision++
 	m.AppliedPreset = m.presetID(m.focusSettings())
 	if m.configReadOnly {

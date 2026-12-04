@@ -7,6 +7,7 @@ import (
 	"math"
 	"path/filepath"
 
+	"imageflow/internal/caption"
 	"imageflow/internal/crop"
 	"imageflow/internal/l10n"
 
@@ -118,9 +119,22 @@ func (o CollageOptions) Place(cell image.Rectangle, src image.Point) CollagePlac
 	return CollagePlacement{image.Rectangle{Max: src}, image.Rectangle{Min: start, Max: start.Add(wh)}}
 }
 
+// TilePlacement returns the visible photo after fitting or cropping, in output pixels.
+func (o CollageOptions) TilePlacement(path string, cell image.Rectangle, source image.Point) CollagePlacement {
+	if o.Layout == CollageCustom {
+		photo, ok := o.Photo(path)
+		if !ok {
+			return CollagePlacement{}
+		}
+		return photo.OnCanvas(image.Pt(o.Width, o.Height)).Placement(source)
+	}
+	return o.Place(cell, source)
+}
+
 type CollageInput struct {
-	Path string
-	Crop crop.Region
+	Path    string
+	Crop    crop.Region
+	Caption caption.Caption
 }
 
 type CollageTile struct {
@@ -211,16 +225,11 @@ func addCollageTile(ctx context.Context, canvas *vips.ImageRef, input CollageInp
 	if err != nil {
 		return &StageError{Transform, err}
 	}
-	p := layout.Place(cell, box.Size())
-	photo, custom := layout.Photo(input.Path)
-	if layout.Layout == CollageCustom && !custom {
+	p := layout.TilePlacement(input.Path, cell, box.Size())
+	if p.Target.Empty() {
 		return l10n.New("error.collageLayout")
 	}
-	custom = custom && layout.Layout == CollageCustom
-	if custom {
-		photo = photo.OnCanvas(image.Pt(layout.Width, layout.Height))
-		p = photo.Placement(box.Size())
-	}
+	custom := layout.Layout == CollageCustom
 	size := p.Target.Size()
 	im, err := s.rasterFor(p.Source.Add(box.Min), size)
 	if err != nil {
@@ -229,6 +238,14 @@ func addCollageTile(ctx context.Context, canvas *vips.ImageRef, input CollageInp
 	defer im.Close()
 	if err := resizeTo(im, size.X, size.Y); err != nil {
 		return &StageError{Transform, err}
+	}
+	if input.Caption.Active() {
+		if !input.Caption.Valid() {
+			return l10n.New("error.captionSettings")
+		}
+		if err := overlayCaption(ctx, im, input.Caption); err != nil {
+			return &StageError{Transform, err}
+		}
 	}
 	if !custom && im.HasAlpha() {
 		if err := im.Flatten(bg); err != nil {
@@ -255,7 +272,8 @@ func addCollageTile(ctx context.Context, canvas *vips.ImageRef, input CollageInp
 	bands := 3
 	if custom {
 		bands = 4
-		maskCollageCorners(pixels, size, photo)
+		photo, _ := layout.Photo(input.Path)
+		maskCollageCorners(pixels, size, photo.OnCanvas(image.Pt(layout.Width, layout.Height)))
 	}
 	tile, err := vips.NewImageFromMemory(pixels, size.X, size.Y, bands, vips.BandFormatUchar, vips.InterpretationSRGB)
 	if err != nil {

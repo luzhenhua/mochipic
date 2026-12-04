@@ -22,7 +22,7 @@ type Collage struct {
 	Tiles                          map[string]imaging.CollageTile
 	Layers                         []imaging.PreviewLayer
 	Loading, Exporting, Cancelling bool
-	Err, LayerErr                  error
+	Err, LayerErr, CaptionErr      error
 	LastOutput                     string
 	Cancelled                      bool
 }
@@ -33,11 +33,12 @@ type collageMarks struct {
 }
 
 type collageSession struct {
-	tiles  *preview.Latest[[]imaging.CollageInput, previewResult[map[string]imaging.CollageTile]]
-	marks  *preview.Latest[collageMarks, previewResult[[]imaging.PreviewLayer]]
-	cancel context.CancelFunc
-	draft  collageDraft
-	loaded []imaging.CollageInput
+	captions collageCaptions
+	tiles    *preview.Latest[[]imaging.CollageInput, previewResult[map[string]imaging.CollageTile]]
+	marks    *preview.Latest[collageMarks, previewResult[[]imaging.PreviewLayer]]
+	cancel   context.CancelFunc
+	draft    collageDraft
+	loaded   []imaging.CollageInput
 }
 
 type collageDraft struct {
@@ -48,6 +49,7 @@ type collageDraft struct {
 }
 
 func (m *Model) initCollage() {
+	m.initCollageCaptions()
 	m.collage.tiles = previewWorker(m, 0, func(ctx context.Context, inputs []imaging.CollageInput) (map[string]imaging.CollageTile, error) {
 		out := make(map[string]imaging.CollageTile, len(inputs))
 		for _, input := range inputs {
@@ -146,6 +148,7 @@ func (m *Model) EndCollage() {
 	if m.Collage.Exporting {
 		return
 	}
+	m.clearCollageCaptions()
 	m.collage.tiles.Cancel()
 	m.collage.marks.Cancel()
 	m.collage.draft, m.collage.loaded = collageDraft{}, nil
@@ -170,6 +173,7 @@ func (m *Model) syncCollage() {
 	s.Options, s.Items = draft.options, items
 	if len(items) < 2 {
 		if m.collage.loaded != nil {
+			m.clearCollageCaptions()
 			m.collage.tiles.Cancel()
 			m.collage.marks.Cancel()
 			m.collage.loaded = nil
@@ -195,6 +199,7 @@ func (m *Model) syncCollage() {
 		size := imaging.RecommendedCollage(sizes, s.Options)
 		s.Options.Width, s.Options.Height = size.X, size.Y
 	}
+	m.syncCollageCaptions()
 	_, previousErr := before.Geometry(len(items))
 	_, currentErr := s.Options.Geometry(len(items))
 	if !match || before.Width != s.Options.Width || before.Height != s.Options.Height || (previousErr == nil) != (currentErr == nil) {
@@ -297,6 +302,9 @@ func (m *Model) StartCollageExport() error {
 		return l10n.New("error.chooseOutputFolder")
 	}
 	layout, inputs, originals := s.Options, collageInputs(s.Items), slices.Clone(m.Sources)
+	for i, item := range s.Items {
+		inputs[i].Caption = m.CaptionFor(item)
+	}
 	ctx, cancel := context.WithCancel(m.ctx)
 	m.collage.cancel = cancel
 	s.Exporting, s.Cancelled, s.LastOutput = true, false, ""

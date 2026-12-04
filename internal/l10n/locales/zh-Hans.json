@@ -140,7 +140,7 @@
   "collage.preparing": "正在准备素材…",
   "collage.preview": "拼图预览",
   "collage.previous": "上一张素材",
-  "collage.reorderHint": "拖动缩略图换序",
+  "collage.reorderHint": "点击图片编辑蒙版，拖动缩略图换序",
   "collage.reorderImage": "调整 {file} 的顺序",
   "collage.saved": "已导出 {file}",
   "collage.selectedCount": "已选 {count} 张图片",

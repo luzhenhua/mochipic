@@ -140,7 +140,7 @@
   "collage.preparing": "Préparation des images…",
   "collage.preview": "Aperçu du montage",
   "collage.previous": "Image précédente",
-  "collage.reorderHint": "Glissez les vignettes pour changer leur ordre",
+  "collage.reorderHint": "Cliquez sur une photo pour modifier sa légende. Faites glisser les miniatures pour les réorganiser.",
   "collage.reorderImage": "Changer l’ordre de {file}",
   "collage.saved": "{file} a été exporté",
   "collage.selectedCount": "{count} images sélectionnées",

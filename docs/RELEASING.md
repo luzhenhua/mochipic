@@ -1,6 +1,6 @@
 # GitHub Releases 与应用内更新
 
-当前公开试用版为 [v0.0.26](https://github.com/luzhenhua/mochipic/releases/tag/v0.0.26)。提供六种语言的 macOS 安装盘和应用 ZIP、Windows x64 安装程序和便携 ZIP，以及两端的应用内更新。已分别从 macOS 0.0.16 和 Windows 0.0.25（Wine）验证生产更新及重启。
+当前公开试用版为 [v0.0.27](https://github.com/luzhenhua/mochipic/releases/tag/v0.0.27)。提供六种语言的 macOS 安装盘和应用 ZIP、Windows x64 安装程序和便携 ZIP，以及两端的应用内更新。已分别从 macOS 0.0.16 和 Windows 0.0.25（Wine）验证生产更新及重启。
 
 本机开发包可以直接用 `python3 scripts/package-app.py` 构建。为 Apple Silicon 准备一次发布时，先递增 `internal/ui/window.go` 中的补丁版本、添加 `docs/release-notes/` 中的版本说明，再运行：
 

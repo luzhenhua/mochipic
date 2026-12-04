@@ -267,7 +267,11 @@ type bitmapSlot struct {
 }
 
 func bitmap(e ui.Element, im image.Image) *ui.Bitmap {
-	slot := ui.Local(e, "imageflow-bitmap", func() bitmapSlot { return bitmapSlot{} })
+	return bitmapFor(e, "imageflow-bitmap", im)
+}
+
+func bitmapFor(e ui.Element, key string, im image.Image) *ui.Bitmap {
+	slot := ui.Local(e, key, func() bitmapSlot { return bitmapSlot{} })
 	if slot.image != im {
 		slot.image = im
 		if slot.bitmap == nil {

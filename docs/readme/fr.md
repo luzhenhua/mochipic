@@ -12,9 +12,9 @@
 <p align="center">Application native de traitement d’images par lots pour macOS et Windows. Vos images restent sur votre appareil.</p>
 
 <p align="center">
-  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.26/MochiPic-0.0.26-arm64-fr.dmg"><img src="../assets/download-macos.webp" width="144" height="42" alt="Télécharger pour macOS"></a>
+  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.27/MochiPic-0.0.27-arm64-fr.dmg"><img src="../assets/download-macos.webp" width="144" height="42" alt="Télécharger pour macOS"></a>
   &nbsp;
-  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.26/MochiPic-0.0.26-windows-x64-setup.exe"><img src="../assets/download-windows.webp" width="144" height="42" alt="Télécharger pour Windows"></a>
+  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.27/MochiPic-0.0.27-windows-x64-setup.exe"><img src="../assets/download-windows.webp" width="144" height="42" alt="Télécharger pour Windows"></a>
   <br>
   <sub>macOS 13 ou version ultérieure · Apple Silicon &nbsp; / &nbsp; Windows 10/11 · x64</sub>
 </p>

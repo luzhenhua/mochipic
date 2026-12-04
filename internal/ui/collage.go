@@ -151,6 +151,9 @@ func (d *desktop) collageViewer(c *ui.Context) {
 			if issue == nil {
 				issue = s.LayerErr
 			}
+			if issue == nil {
+				issue = s.CaptionErr
+			}
 			if issue != nil {
 				icon(c, lucide.CircleAlert(), 14, tk.Error)
 				muted(c, errText(c, issue)).Grow(1).MinWidth(0).Shrink(1).Tooltip(errText(c, issue))
@@ -188,7 +191,7 @@ func (d *desktop) drawCollage(c *ui.Context, g imaging.CollageGeometry, w, h flo
 	canvas := ui.Box(c).Size(w, h).Radius(3).Clip().Background(ui.RGB(r, green, b))
 	canvas.Children(func() {
 		custom := s.Options.Layout == imaging.CollageCustom
-		if custom && canvas.Clicked() {
+		if canvas.Clicked() {
 			d.collage.selected = ""
 			d.collage.stretch = ""
 			c.Invalidate()
@@ -199,21 +202,26 @@ func (d *desktop) drawCollage(c *ui.Context, g imaging.CollageGeometry, w, h flo
 				continue
 			}
 			cell := g.Cells[i]
-			place := ui.Box(c.Key(src.Path)).Absolute().Left(float32(cell.Min.X)*scaleX).Top(float32(cell.Min.Y)*scaleY).
-				Size(float32(cell.Dx())*scaleX, float32(cell.Dy())*scaleY).Clip().IgnoreInput(true)
 			tile := d.collageTile(src)
 			if tile.Image == nil {
-				place.Background(tk.FillQuaternary)
+				ui.Box(c.Key(src.Path)).Absolute().Left(float32(cell.Min.X)*scaleX).Top(float32(cell.Min.Y)*scaleY).Size(float32(cell.Dx())*scaleX, float32(cell.Dy())*scaleY).Background(tk.FillQuaternary).IgnoreInput(true)
 				continue
 			}
 			p := s.Options.Place(cell, tile.Size)
-			xs, ys := float32(p.Target.Dx())/float32(p.Source.Dx())*scaleX, float32(p.Target.Dy())/float32(p.Source.Dy())*scaleY
-			place.Children(func() {
-				ui.Image(c, bitmap(place, tile.Image)).Absolute().
-					Left(float32(p.Target.Min.X-cell.Min.X)*scaleX-float32(p.Source.Min.X)*xs).
-					Top(float32(p.Target.Min.Y-cell.Min.Y)*scaleY-float32(p.Source.Min.Y)*ys).
-					Size(float32(tile.Size.X)*xs, float32(tile.Size.Y)*ys).Fit(ui.FillBox).IgnoreInput(true)
-			})
+			b := p.Target
+			body := ui.ButtonBase(c.Key(src.Path)).Absolute().Left(float32(b.Min.X)*scaleX).Top(float32(b.Min.Y)*scaleY).Size(float32(b.Dx())*scaleX, float32(b.Dy())*scaleY).Label(baseName(c, src.Path)).Disabled(s.Exporting)
+			d.paintCollagePhoto(body, src, tile, p, imaging.CollagePhoto{}, 0)
+			if body.Clicked() {
+				d.collage.selected = src.Path
+				c.Invalidate()
+			}
+			if dx, dy, held := body.Dragged(); held && (dx != 0 || dy != 0) {
+				pan := &d.collage.pan
+				pan.X, pan.Y = clampScroll(pan.X-dx, pan.MaxX), clampScroll(pan.Y-dy, pan.MaxY)
+			}
+			if src.Path == d.collage.selected {
+				body.Children(func() { ui.Box(c).Absolute().Fill().Border(1.5, tk.Text).IgnoreInput(true) })
+			}
 		}
 		if len(s.Layers) > 0 {
 			marks := ui.Box(c.Key("collage-marks")).Absolute().Fill().IgnoreInput(true).ZIndex(240)
@@ -245,15 +253,13 @@ func (d *desktop) collageStrip(c *ui.Context) {
 					title := trf(c, "collage.reorderImage", l10n.Args{"file": baseName(c, item.Path)})
 					tile := ui.ButtonBase(key).Size(110, 61).Shrink(0).Padding(2).AlignItems(ui.Stretch).Radius(tk.BorderRadiusSM).
 						Background(tk.FillQuaternary).Border(1, tk.BorderSecondary).Label(title).Tooltip(title).Clip().Disabled(s.Exporting)
-					if s.Options.Layout == imaging.CollageCustom {
-						if d.collage.selected == item.Path {
-							tile.Border(1.6, tk.Text)
-						}
-						if tile.Clicked() {
-							d.collage.selected = item.Path
-							d.collage.stretch = ""
-							c.Invalidate()
-						}
+					if d.collage.selected == item.Path {
+						tile.Border(1.6, tk.Text)
+					}
+					if tile.Clicked() {
+						d.collage.selected = item.Path
+						d.collage.stretch = ""
+						c.Invalidate()
 					}
 					if !s.Exporting {
 						tile.Drag(collageDrag{item.Path}).Cursor(choose(tile.Dragging(), ui.CursorGrabbing, ui.CursorGrab))
@@ -313,6 +319,13 @@ func (d *desktop) collageInspector(c *ui.Context) {
 			action.Segmented(c.Key("collage-layout"), &layout, []string{tr(c, "collage.across"), tr(c, "collage.down"), tr(c, "collage.grid"), tr(c, "collage.custom")}, action.SegmentedProps{Size: theme.Small, Block: true}).Disabled(disabled)
 			o.Layout = imaging.CollageLayout(layout)
 		})
+		for _, item := range s.Items {
+			if item.Path == d.collage.selected && !disabled {
+				line(c)
+				ui.Column(c.Key(item.Path)).Gap(7).Children(func() { d.collageCaptionEditor(c, item, &h) })
+				break
+			}
+		}
 		line(c)
 		strong(c, tr(c, "collage.canvas"))
 		two(c, func() { number(c, tr(c, "collage.width"), &o.Width, 1, imaging.MaxSide, disabled) },
@@ -348,6 +361,24 @@ func (d *desktop) collageInspector(c *ui.Context) {
 	})
 	if o != s.Options {
 		m.EditCollageOptions(o, h.group)
+		c.Invalidate()
+	}
+}
+
+func (d *desktop) collageCaptionEditor(c *ui.Context, item files.Source, h *historyControls) {
+	m := d.model
+	before := m.CaptionFor(item)
+	value := before
+	strong(c, tr(c, "nav.caption")+" · "+baseName(c, item.Path)).FontSize(12).Tooltip(item.Path)
+	captionTitleField(c, tr(c, "caption.title"), tr(c, "caption.placeholder"), &value, before, h)
+	h.slider(c.Key("opacity"), "caption.opacity", &before.Style.Opacity, &value.Style.Opacity, 0, 100, false)
+	if captionDisclosure(c.Key("caption-more")) {
+		h.colorPicker(c.Key("caption-background"), tr(c, "caption.background"), &value.Style.Background, false)
+		captionHeightField(c.Key("caption-height"), &before.Style, &value.Style, h)
+		captionTextFields(c.Key("caption-type"), &before.Style, &value.Style, h)
+	}
+	if before != value {
+		m.EditCollageCaption(item.Path, before, value, h.group)
 		c.Invalidate()
 	}
 }

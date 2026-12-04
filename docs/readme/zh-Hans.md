@@ -12,9 +12,9 @@
 <p align="center">macOS 和 Windows 上的原生图片批处理工具。图片始终留在本机。</p>
 
 <p align="center">
-  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.26/MochiPic-0.0.26-arm64-zh-Hans.dmg"><img src="../assets/download-macos.webp" width="144" height="42" alt="下载 macOS 版"></a>
+  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.27/MochiPic-0.0.27-arm64-zh-Hans.dmg"><img src="../assets/download-macos.webp" width="144" height="42" alt="下载 macOS 版"></a>
   &nbsp;
-  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.26/MochiPic-0.0.26-windows-x64-setup.exe"><img src="../assets/download-windows.webp" width="144" height="42" alt="下载 Windows 版"></a>
+  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.27/MochiPic-0.0.27-windows-x64-setup.exe"><img src="../assets/download-windows.webp" width="144" height="42" alt="下载 Windows 版"></a>
   <br>
   <sub>macOS 13+ · Apple Silicon &nbsp; / &nbsp; Windows 10/11 · x64</sub>
 </p>

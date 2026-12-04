@@ -140,7 +140,7 @@
   "collage.preparing": "素材を準備中…",
   "collage.preview": "コラージュのプレビュー",
   "collage.previous": "前の素材",
-  "collage.reorderHint": "サムネイルをドラッグして並べ替え",
+  "collage.reorderHint": "画像をクリックしてタイトル帯を編集。サムネイルをドラッグして並べ替え。",
   "collage.reorderImage": "{file} の順番を変更",
   "collage.saved": "{file} を書き出しました",
   "collage.selectedCount": "{count} 枚の画像を選択",

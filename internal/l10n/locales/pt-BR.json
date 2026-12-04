@@ -140,7 +140,7 @@
   "collage.preparing": "Preparando imagens…",
   "collage.preview": "Prévia da colagem",
   "collage.previous": "Imagem anterior",
-  "collage.reorderHint": "Arraste as miniaturas para reordenar",
+  "collage.reorderHint": "Clique na foto para editar a legenda. Arraste as miniaturas para reordenar.",
   "collage.reorderImage": "Mudar a ordem de {file}",
   "collage.saved": "{file} exportado",
   "collage.selectedCount": "{count} imagens selecionadas",

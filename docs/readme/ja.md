@@ -12,9 +12,9 @@
 <p align="center">macOS と Windows 向けのネイティブ画像一括編集アプリ。画像の処理は端末内で完結します。</p>
 
 <p align="center">
-  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.26/MochiPic-0.0.26-arm64-ja.dmg"><img src="../assets/download-macos.webp" width="144" height="42" alt="macOS 版をダウンロード"></a>
+  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.27/MochiPic-0.0.27-arm64-ja.dmg"><img src="../assets/download-macos.webp" width="144" height="42" alt="macOS 版をダウンロード"></a>
   &nbsp;
-  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.26/MochiPic-0.0.26-windows-x64-setup.exe"><img src="../assets/download-windows.webp" width="144" height="42" alt="Windows 版をダウンロード"></a>
+  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.27/MochiPic-0.0.27-windows-x64-setup.exe"><img src="../assets/download-windows.webp" width="144" height="42" alt="Windows 版をダウンロード"></a>
   <br>
   <sub>macOS 13 以降 · Apple Silicon &nbsp; / &nbsp; Windows 10/11 · x64</sub>
 </p>

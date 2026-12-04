@@ -30,26 +30,7 @@ func (d *desktop) drawCustomPhoto(c *ui.Context, item files.Source, size image.P
 	b := placement.Target
 	z := 10 + order*12
 	body := ui.ButtonBase(c.Key(item.Path)).Absolute().Left(float32(b.Min.X)*sx).Top(float32(b.Min.Y)*sy).Size(float32(b.Dx())*sx, float32(b.Dy())*sy).Label(baseName(c, item.Path)).ZIndex(z).Cursor(ui.CursorGrab).Disabled(s.Exporting)
-	bmp := bitmap(body, tile.Image)
-	thumb := tile.Image.Bounds().Size()
-	kx, ky := float32(thumb.X)/float32(tile.Size.X), float32(thumb.Y)/float32(tile.Size.Y)
-	src := placement.Source
-	region := ui.Rect{X: float32(src.Min.X) * kx, Y: float32(src.Min.Y) * ky, W: float32(src.Dx()) * kx, H: float32(src.Dy()) * ky}
-	body.Draw(func(painter *ui.Painter, r ui.Rect) {
-		paint := func() { painter.ImageRegion(bmp, region, r, ui.ImageOptions{}) }
-		radius := float32(p.EffectiveRadius()) * min(sx, sy)
-		switch p.Corner {
-		case imaging.CornerRound:
-			painter.Clip(r, radius, paint)
-		case imaging.CornerBevel:
-			var clip ui.Path
-			x, y, R, B := r.X, r.Y, r.X+r.W, r.Y+r.H
-			clip.MoveTo(x+radius, y).LineTo(R-radius, y).LineTo(R, y+radius).LineTo(R, B-radius).LineTo(R-radius, B).LineTo(x+radius, B).LineTo(x, B-radius).LineTo(x, y+radius).Close()
-			painter.ClipPath(&clip, paint)
-		default:
-			paint()
-		}
-	})
+	d.paintCollagePhoto(body, item, tile, placement, p, min(sx, sy))
 	menuLabel := tr(c, choose(d.collage.stretch == item.Path, "collage.finishStretch", "collage.stretch"))
 	body.ContextMenu(func(menu *ui.Menu) {
 		if menu.Item(menuLabel).Disabled(s.Exporting).Chosen() {
@@ -112,6 +93,48 @@ func (d *desktop) drawCustomPhoto(c *ui.Context, item files.Source, size image.P
 		})
 	}
 }
+func (d *desktop) paintCollagePhoto(body ui.Element, item files.Source, tile imaging.CollageTile, placement imaging.CollagePlacement, photo imaging.CollagePhoto, scale float32) {
+	bmp := bitmap(body, tile.Image)
+	thumb := tile.Image.Bounds().Size()
+	kx, ky := float32(thumb.X)/float32(tile.Size.X), float32(thumb.Y)/float32(tile.Size.Y)
+	src := placement.Source
+	region := ui.Rect{X: float32(src.Min.X) * kx, Y: float32(src.Min.Y) * ky, W: float32(src.Dx()) * kx, H: float32(src.Dy()) * ky}
+	size := placement.Target.Size()
+	layers := d.model.CollageCaptionLayers(item, size)
+	var ink *ui.Bitmap
+	if len(layers) > 0 {
+		ink = bitmapFor(body, "collage-caption", layers[len(layers)-1].Pixels)
+	}
+	body.Draw(func(painter *ui.Painter, r ui.Rect) {
+		paint := func() {
+			painter.ImageRegion(bmp, region, r, ui.ImageOptions{})
+			sx, sy := r.W/float32(size.X), r.H/float32(size.Y)
+			for _, layer := range layers {
+				b := layer.Bounds
+				dst := ui.Rect{X: r.X + float32(b.Min.X)*sx, Y: r.Y + float32(b.Min.Y)*sy, W: float32(b.Dx()) * sx, H: float32(b.Dy()) * sy}
+				if layer.Pixels != nil {
+					painter.Image(ink, dst, ui.FillBox)
+				} else {
+					f := layer.Fill
+					painter.Fill(dst, ui.RGBA(f.R, f.G, f.B, float32(f.A)/255), 0)
+				}
+			}
+		}
+		radius := float32(photo.EffectiveRadius()) * scale
+		switch photo.Corner {
+		case imaging.CornerRound:
+			painter.Clip(r, radius, paint)
+		case imaging.CornerBevel:
+			var clip ui.Path
+			x, y, R, B := r.X, r.Y, r.X+r.W, r.Y+r.H
+			clip.MoveTo(x+radius, y).LineTo(R-radius, y).LineTo(R, y+radius).LineTo(R, B-radius).LineTo(R-radius, B).LineTo(x+radius, B).LineTo(x, B-radius).LineTo(x, y+radius).Close()
+			painter.ClipPath(&clip, paint)
+		default:
+			paint()
+		}
+	})
+}
+
 func (d *desktop) customGesture(c *ui.Context, e ui.Element, p imaging.CollagePhoto, part int, sx, sy float32) bool {
 	g := ui.Local(e, "collage-gesture", func() collageGesture { return collageGesture{} })
 	dx, dy, held := e.Dragged()

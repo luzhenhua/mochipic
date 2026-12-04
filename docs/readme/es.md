@@ -12,9 +12,9 @@
 <p align="center">Editor nativo de imágenes por lotes para macOS y Windows. Tus imágenes se quedan en tu equipo.</p>
 
 <p align="center">
-  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.26/MochiPic-0.0.26-arm64-es.dmg"><img src="../assets/download-macos.webp" width="144" height="42" alt="Descargar para macOS"></a>
+  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.27/MochiPic-0.0.27-arm64-es.dmg"><img src="../assets/download-macos.webp" width="144" height="42" alt="Descargar para macOS"></a>
   &nbsp;
-  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.26/MochiPic-0.0.26-windows-x64-setup.exe"><img src="../assets/download-windows.webp" width="144" height="42" alt="Descargar para Windows"></a>
+  <a href="https://github.com/luzhenhua/mochipic/releases/download/v0.0.27/MochiPic-0.0.27-windows-x64-setup.exe"><img src="../assets/download-windows.webp" width="144" height="42" alt="Descargar para Windows"></a>
   <br>
   <sub>macOS 13 o posterior · Apple Silicon &nbsp; / &nbsp; Windows 10/11 · x64</sub>
 </p>

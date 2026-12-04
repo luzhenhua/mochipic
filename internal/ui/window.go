@@ -24,7 +24,7 @@ import (
 	"github.com/lobehub/lobe-mygo/pkg/theme"
 )
 
-const Version = "0.0.26"
+const Version = "0.0.27"
 
 type page int
 

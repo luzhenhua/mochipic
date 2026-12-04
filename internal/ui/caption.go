@@ -30,15 +30,8 @@ func (d *desktop) captionInspector(c *ui.Context) {
 		body := ui.Column(c.Key(m.Selected)).Gap(12)
 		state := ui.Local(body, "controls", func() captionControlsState { return captionControlsState{} })
 		body.Children(func() {
-			ui.Column(c.Key("title")).Gap(5).Children(func() {
-				strong(c, label).FontSize(12)
-				edit := field.TextArea(c, &value.Text, field.TextAreaProps{
-					MinRows: 3, MaxRows: 3, Placeholder: hint,
-				}).Label(label).MaxLength(caption.MaxRunes).FontSize(13)
-				value.Text = caption.CleanText(value.Text)
-				h.track(edit, edit.Focused(), value.Text != previous.Text)
-				ui.Text(c, tr(c, "caption.wrapHint")).Wrap().FontSize(11).TextColor(theme.TokensOf(c).TextSecondary)
-			})
+			captionTitleField(c, label, hint, &value, previous, &h)
+			ui.Text(c, tr(c, "caption.wrapHint")).Wrap().FontSize(11).TextColor(theme.TokensOf(c).TextSecondary)
 			h.colorPicker(c.Key("background"), tr(c, "caption.background"), &value.Style.Background, false)
 			h.slider(c.Key("opacity"), "caption.opacity", &previous.Style.Opacity, &value.Style.Opacity, 0, 100, false)
 			captionHeightField(c.Key("height"), &previous.Style, &value.Style, &h)
@@ -70,6 +63,17 @@ func (d *desktop) captionInspector(c *ui.Context) {
 				}
 			}
 		})
+	})
+}
+
+func captionTitleField(c *ui.Context, label, hint string, value *caption.Caption, previous caption.Caption, h *historyControls) {
+	ui.Column(c.Key("title")).Gap(5).Children(func() {
+		strong(c, label).FontSize(12)
+		edit := field.TextArea(c, &value.Text, field.TextAreaProps{
+			MinRows: 3, MaxRows: 3, Placeholder: hint,
+		}).Label(label).MaxLength(caption.MaxRunes).FontSize(13)
+		value.Text = caption.CleanText(value.Text)
+		h.track(edit, edit.Focused(), value.Text != previous.Text)
 	})
 }
 

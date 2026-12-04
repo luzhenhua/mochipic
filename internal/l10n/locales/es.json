@@ -140,7 +140,7 @@
   "collage.preparing": "Preparando imágenes…",
   "collage.preview": "Vista previa del collage",
   "collage.previous": "Imagen anterior",
-  "collage.reorderHint": "Arrastra las miniaturas para reordenarlas",
+  "collage.reorderHint": "Haz clic en una foto para editar su título. Arrastra las miniaturas para reordenarlas.",
   "collage.reorderImage": "Cambiar el orden de {file}",
   "collage.saved": "Se exportó {file}",
   "collage.selectedCount": "{count} imágenes seleccionadas",

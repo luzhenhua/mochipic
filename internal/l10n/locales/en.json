@@ -140,7 +140,7 @@
   "collage.preparing": "Preparing images…",
   "collage.preview": "Collage Preview",
   "collage.previous": "Previous image",
-  "collage.reorderHint": "Drag thumbnails to reorder",
+  "collage.reorderHint": "Click a photo to edit its caption. Drag thumbnails to reorder.",
   "collage.reorderImage": "Reorder {file}",
   "collage.saved": "Exported {file}",
   "collage.selectedCount": "{count} images selected",
