@@ -1,6 +1,6 @@
 # GitHub Releases 与应用内更新
 
-当前公开试用版为 [v0.0.27](https://github.com/luzhenhua/mochipic/releases/tag/v0.0.27)。提供六种语言的 macOS 安装盘和应用 ZIP、Windows x64 安装程序和便携 ZIP，以及两端的应用内更新。已分别从 macOS 0.0.16 和 Windows 0.0.25（Wine）验证生产更新及重启。
+[v0.0.28](https://github.com/luzhenhua/mochipic/releases/tag/v0.0.28) 提供六种语言的 macOS 安装盘、Mac 应用 ZIP、Windows x64 安装程序、便携 ZIP 和双端签名更新。旧版 Windows 客户端若只显示「OK / Cancel」，请直接使用本版安装程序升级。0.0.28 已修复该弹窗的按钮顺序。
 
 本机开发包可以直接用 `python3 scripts/package-app.py` 构建。为 Apple Silicon 准备一次发布时，先递增 `internal/ui/window.go` 中的补丁版本、添加 `docs/release-notes/` 中的版本说明，再运行：
 

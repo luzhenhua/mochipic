@@ -5,11 +5,52 @@ import (
 	"path/filepath"
 	"time"
 
+	"imageflow/internal/l10n"
+
+	"github.com/egoist/mygo/transfer"
 	"github.com/egoist/mygo/ui"
 	"github.com/lobehub/lobe-mygo/pkg/action"
 	"github.com/lobehub/lobe-mygo/pkg/lucide"
 	"github.com/lobehub/lobe-mygo/pkg/theme"
 )
+
+func (d *desktop) pasteShortcut(c *ui.Context) {
+	if c.FocusTakesText() || !d.historyReady() || d.page == settings || d.quitWarning {
+		return
+	}
+	if !c.Shortcut(ui.Cmd, ui.KeyV) || c.ShortcutRepeated() {
+		return
+	}
+	if d.cropReady() {
+		previous := d.model.SelectedSource().Crop
+		if d.crop.gesture.held || d.crop.box != previous.Resolve(d.crop.size) || d.crop.ratio != previous.Ratio || d.crop.alignment != previous.Alignment {
+			return // Keep an unapplied crop intact.
+		}
+	}
+	// Finder and Explorer can also offer thumbnails. Avoid asking the OS
+	// to render those while importing the original files.
+	services := c.Services()
+	paths, _ := services.ReadClipboardData(transfer.FileList, transfer.URIList).Files()
+	var images [][]byte
+	if len(paths) == 0 {
+		// Prefer an offered animation over its flattened preview. MyGo
+		// normalizes AppKit TIFF and Windows bitmaps to PNG.
+		formats := []transfer.Format{"image/gif", "image/webp", transfer.PNG, "image/jpeg"}
+		for _, item := range services.ReadClipboardData(formats...).Items() {
+			if format, ok := transfer.PreferredFormat(item.Formats(), formats...); ok {
+				if data, err := item.Read(format); err == nil && len(data) != 0 {
+					images = append(images, data)
+				}
+			}
+		}
+	}
+	if len(paths)+len(images) == 0 {
+		return
+	}
+	d.beginImport()
+	d.model.ImportClipboard(paths, images)
+	d.redraw()
+}
 
 func (d *desktop) importWelcome(c *ui.Context, dragging bool) {
 	m, tk := d.model, theme.TokensOf(c)
@@ -34,6 +75,7 @@ func (d *desktop) importWelcome(c *ui.Context, dragging bool) {
 					}
 					d.welcomeFolderButton(c.Key("folder"), d.dialog || loading)
 				})
+				muted(c, trf(c, "import.pasteHint", l10n.Args{"shortcut": shortcutLabel("V")})).Wrap()
 			})
 		})
 		ui.Column(c).MaxWidth(510).Children(func() {

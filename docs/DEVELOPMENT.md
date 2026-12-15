@@ -1,7 +1,7 @@
 # 开发与打包
 
 - 已验证：Apple Silicon Mac17,3、macOS 27.3、Go 1.27.3、CGO=1、Apple Clang 21。
-- MyGo CLI 0.8.3 可用于 `mygo doctor`；应用实际使用 Lobe MyGo 钉住的 MyGo Go 模块 `v0.8.4-0.20261108082913-9233663736ca`，由 `go.mod` 和 `go.sum` 固定。应用不需要 CLI 或前端工具。
+- 应用在 `go.mod` 与 `go.sum` 中固定 MyGo `v0.11.1` 与 Lobe MyGo `v0.0.0-20261204063053-301314e86855`。离线更新验收可用 `GOBIN="$PWD/.scratch/bin" go install github.com/egoist/mygo/cmd/mygo@v0.11.1` 安装对应 CLI，再用 `PATH="$PWD/.scratch/bin:$PATH" python3 scripts/package-windows-update-qa.py` 生成测试包。运行应用无需 CLI。
 - `scripts/setup-native.sh` 以 `native-osx-arm64.lock` 安装项目内编译依赖，校验 libvips 8.18.7 源包，并使用 Xcode SDK 在 `.deps/vips` 构建。启用 JPEG、PNG、WebP、TIFF、GIF 读取、libheif、libjxl、OpenJPEG、librsvg、EXIF、LCMS、Pango、Fontconfig；不启用动态模块。更新锁文件后重跑脚本会刷新已有项目内环境。BMP、ICO、PSD 和原始 J2K 码流通过 Image I/O 解码，相机 RAW 使用 Core Image。
 - 若 `pkg-config` 找不到 vips，先执行上述脚本，再用 `scripts/go.sh` 调用 Go。后者将私有 `.pc`、SDK、库路径和 Fontconfig 传给该次进程。不修改 shell 配置或系统工具链。
 - 直接开发：`scripts/go.sh run ./cmd/imageflow`。测试偏好设置可用 `IMAGEFLOW_CONFIG_DIR` 指向独立目录。生产偏好设置使用 macOS 的 Application Support；读取失败时保留原文件并在设置页显示错误。

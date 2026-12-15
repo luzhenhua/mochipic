@@ -109,6 +109,7 @@ type Model struct {
 	wg             sync.WaitGroup
 	jobCancel      context.CancelFunc
 	pendingImports []string
+	clipboard      clipboardStore
 	history        editHistory
 	knownOutputs   []string
 	preview        previewSession
@@ -224,10 +225,11 @@ func (m *Model) Close() error {
 	m.thumbnailer.Close()
 	m.saver.Close()
 	m.wg.Wait()
+	err := m.clipboard.clean()
 	if m.configDirty && !m.configReadOnly {
-		return config.Save(m.configPath, m.Preferences)
+		err = errors.Join(err, config.Save(m.configPath, m.Preferences))
 	}
-	return nil
+	return err
 }
 
 func (m *Model) NewBatch() {
@@ -236,6 +238,15 @@ func (m *Model) NewBatch() {
 	}
 	m.EndCollage()
 	m.history = editHistory{next: m.history.next}
+	if m.clipboard.dir != "" {
+		previous := m.clipboard
+		m.clipboard = clipboardStore{}
+		m.wg.Go(func() {
+			if err := previous.clean(); err != nil {
+				m.onUI(func() { m.Error = err })
+			}
+		})
+	}
 	m.LastAddedLogo = ""
 	clear(m.EditSelection)
 	m.ScopeRevision++
@@ -286,6 +297,19 @@ func (m *Model) Import(paths []string) {
 		m.pendingImports = append(m.pendingImports, paths[:min(len(paths), max(0, batch.MaxFiles-len(m.pendingImports)))]...)
 		return
 	}
+	m.startImport(paths, nil, false)
+}
+
+// ImportClipboard takes ownership of the pasted image buffers. The scan and
+// history entry cover the entire paste, including multi-file selections.
+func (m *Model) ImportClipboard(paths []string, images [][]byte) {
+	if !m.CanEditQueue() || len(paths)+len(images) == 0 {
+		return
+	}
+	m.startImport(paths, images, true)
+}
+
+func (m *Model) startImport(paths []string, images [][]byte, pasted bool) {
 	m.Scanning = true
 	src := slices.Clone(m.Sources)
 	exclusions := slices.Clone(m.knownOutputs)
@@ -302,17 +326,33 @@ func (m *Model) Import(paths []string) {
 				exclusions[i] = canonical
 			}
 		}
-		report := batch.Scan(m.ctx, paths, src, batch.ScanOptions{Recursive: recursive, Exclude: exclusions})
+		var report batch.ScanReport
+		var err error
+		if len(paths) == 0 && len(images) > 0 {
+			paths, err = m.clipboard.stage(m.ctx, images, batch.MaxFiles-len(src))
+		}
+		if err == nil {
+			report = batch.Scan(m.ctx, paths, src, batch.ScanOptions{Recursive: recursive, Exclude: exclusions})
+		}
 		m.onUI(func() {
 			m.Scanning = false
 			m.Scan = report
+			if err != nil {
+				m.Error = err
+			}
 			start, before := len(m.Sources), m.historySelection()
 			defaults := m.defaults
 			for i := range report.Added {
 				report.Added[i].Settings = &defaults
 			}
 			m.Sources = append(m.Sources, report.Added...)
-			if m.Selected == "" && len(m.Sources) > 0 {
+			if pasted && len(report.Added) > 0 {
+				selected := make(map[string]bool, len(report.Added))
+				for _, added := range report.Added {
+					selected[added.Path] = true
+				}
+				m.SetEditSelection(selected, report.Added[0].Path)
+			} else if m.Selected == "" && len(m.Sources) > 0 {
 				m.Select(m.Sources[0].Path)
 			}
 			if len(report.Added) > 0 {

@@ -2,6 +2,7 @@ package ui
 
 import (
 	"path/filepath"
+	"runtime"
 	"slices"
 	"testing"
 	"time"
@@ -90,8 +91,12 @@ func TestNativeHistoryRestoresBatchCaptionsAndKeepsEditorUndo(t *testing.T) {
 		t.Fatal("undo cleared the same base image")
 	}
 	clickWorkspace(t, w, "图片")
-	// Exercise the same native edit-role path as the macOS Edit menu.
-	w.Command("redo")
+	// AppKit dispatches the menu command. Windows delivers the shortcut.
+	if runtime.GOOS == "darwin" {
+		w.Command("redo")
+	} else {
+		w.Key(native.Cmd|native.Shift, native.KeyZ)
+	}
 	w.Frame()
 	set(all)
 	clickWorkspace(t, w, "蒙版")

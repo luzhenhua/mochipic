@@ -103,10 +103,10 @@ func (d *desktop) checkUpdates(manual bool) {
 			})
 		}()
 		text := func(key string) string { return l10n.T(locale, key) }
-		message := func(kind mygo.MessageType, text, detail string, buttons ...string) (mygo.MessageResult, error) {
-			return mygo.Dialog.Message(mygo.MessageOptions{
+		message := func(kind mygo.MessageType, text string) {
+			_, _ = mygo.Dialog.Message(mygo.MessageOptions{
 				Parent: parent, Type: kind, Title: l10n.T(locale, "update.check"),
-				Message: text, Detail: detail, Buttons: buttons,
+				Message: text,
 			})
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -114,23 +114,17 @@ func (d *desktop) checkUpdates(manual bool) {
 		cancel()
 		if err != nil {
 			if manual {
-				_, _ = message(mygo.MessageWarning, text("update.checkError"), "")
+				message(mygo.MessageWarning, text("update.checkError"))
 			}
 			return
 		}
 		if update == nil {
 			if manual {
-				_, _ = message(mygo.MessageInfo, text("update.current"), "")
+				message(mygo.MessageInfo, text("update.current"))
 			}
 			return
 		}
-		found := l10n.Format(locale, "update.available", l10n.Args{"version": update.Version})
-		notes := []rune(update.Notes)
-		if len(notes) > 2000 {
-			notes = append(notes[:2000], '…')
-		}
-		answer, err := message(mygo.MessageInfo, found, string(notes), text("common.cancel"), text("update.installRestart"))
-		if err != nil || answer.Button != 1 {
+		if !confirmWindowsUpdate(parent, locale, update.Version, update.Notes) {
 			return
 		}
 		mygo.RunOnMain(func() {
@@ -140,9 +134,25 @@ func (d *desktop) checkUpdates(manual bool) {
 		cmd := exec.Command(launcher, winupdate.ApplyCommand, update.Version)
 		if output, err := cmd.CombinedOutput(); err != nil {
 			log.Printf("install Windows update: %v: %s", err, output)
-			_, _ = message(mygo.MessageWarning, text("update.installError"), "")
+			message(mygo.MessageWarning, text("update.installError"))
 			return
 		}
 		installed = true
 	}()
+}
+
+func confirmWindowsUpdate(parent *mygo.Window, locale, version, notes string) bool {
+	detail := []rune(notes)
+	if len(detail) > 2000 {
+		detail = append(detail[:2000], '…')
+	}
+	// The legacy Windows dialog maps OK to 0 and Cancel to 1. Keep the
+	// custom buttons, Escape and the close button consistent with it.
+	answer, err := mygo.Dialog.Message(mygo.MessageOptions{
+		Parent: parent, Type: mygo.MessageInfo, Title: l10n.T(locale, "update.check"),
+		Message: l10n.Format(locale, "update.available", l10n.Args{"version": version}), Detail: string(detail),
+		Buttons:      []string{l10n.T(locale, "update.installRestart"), l10n.T(locale, "common.cancel")},
+		CancelButton: 1,
+	})
+	return err == nil && answer.Button == 0
 }

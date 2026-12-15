@@ -24,7 +24,7 @@ import (
 	"github.com/lobehub/lobe-mygo/pkg/theme"
 )
 
-const Version = "0.0.27"
+const Version = "0.0.28"
 
 type page int
 
@@ -119,7 +119,7 @@ func Run() error {
 	})
 	err := mygo.App.Run()
 	if e := d.model.Close(); e != nil {
-		log.Printf("saving preferences: %v", e)
+		log.Printf("closing workspace: %v", e)
 	}
 	if err == nil && d.updates.restart {
 		return winupdate.ErrRestart
@@ -244,6 +244,12 @@ func (d *desktop) importPaths(paths []string) {
 	if len(paths) == 0 || d.model.Working || d.model.Collage.Exporting {
 		return
 	}
+	d.beginImport()
+	d.model.Import(paths)
+	d.redraw()
+}
+
+func (d *desktop) beginImport() {
 	d.list = false
 	if d.emptyBatch() {
 		d.importAttempted = true
@@ -252,8 +258,6 @@ func (d *desktop) importPaths(paths []string) {
 		d.navigate(pictures)
 	}
 	d.model.SetMode(app.Before)
-	d.model.Import(paths)
-	d.redraw()
 }
 
 func (d *desktop) pick(opts mygo.OpenDialogOptions, consume func([]string)) {
@@ -381,6 +385,7 @@ func (d *desktop) view(c *ui.Context) {
 		d.strip.drag.cancelled = true
 	}
 	d.historyShortcuts(c)
+	d.pasteShortcut(c)
 	if d.cropping() && c.Shortcut(0, ui.KeyEscape) {
 		d.endCrop(false)
 	}
@@ -393,6 +398,9 @@ func (d *desktop) view(c *ui.Context) {
 		}
 	}
 	if m.Selected != d.lastSelected {
+		if d.page == pictures && !d.list {
+			d.showSelectedThumb()
+		}
 		d.zoom, d.fit = 0, 0
 		d.pan = ui.ScrollState{}
 		d.lastSelected = m.Selected
